@@ -51,6 +51,8 @@ struct WavData {
     size_t input_samples = 0;
 };
 
+static inline float decode_sample(const unsigned char *p, bool is_pcm16);
+
 static bool read_wav(const std::string &path, WavData &out, std::string &err) {
     std::ifstream f(path, std::ios::binary);
     if (!f) {
