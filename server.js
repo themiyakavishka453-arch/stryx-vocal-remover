@@ -709,7 +709,7 @@ function encodeRFC5987(s) {
 }
 
 function asciiFallback(s) {
-  return String(s).replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_').slice(0, 120) || 'download';
+  return String(s).replace(/[^\x21-\x7e]/g, '_').replace(/["\\]/g, '_').slice(0, 120) || 'download';
 }
 
 function baseNameOf(filename) {
