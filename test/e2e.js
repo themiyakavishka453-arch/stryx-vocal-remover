@@ -241,6 +241,30 @@ async function main() {
     const missing = await fetch(baseUrl + '/api/jobs/00000000-0000-0000-0000-000000000000');
     assert.strictEqual(missing.status, 404);
 
+    // 4b. Rejects a clip longer than the server limit (60 s) with a clear error
+    const longPath = path.join(tmpDir, 'too-long.mp3');
+    runFfmpeg(['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+      '-t', '61', '-c:a', 'libmp3lame', '-b:a', '64k', longPath]);
+    const longRes = await fetch(baseUrl + '/api/jobs', {
+      method: 'POST',
+      headers: { 'X-File-Name': encodeURIComponent('too long.mp3'), 'Content-Type': 'application/octet-stream' },
+      body: await fsp.readFile(longPath),
+    });
+    const longText = await longRes.text();
+    assert.strictEqual(longRes.status, 202, 'over-length upload accepted for inspection: ' + longText);
+    const longId = JSON.parse(longText).jobId;
+    let longJob = null;
+    const longStart = Date.now();
+    while (Date.now() - longStart < 60000) {
+      const r = await fetch(baseUrl + '/api/jobs/' + longId, { cache: 'no-store' });
+      longJob = await r.json();
+      if (longJob.status === 'error' || longJob.status === 'done') break;
+      await sleep(300);
+    }
+    assert.ok(longJob && longJob.status === 'error', 'over-length clip must fail, got ' + JSON.stringify(longJob && longJob.status));
+    assert.match(longJob.error, /maximum supported clip length/i, 'clear over-length error expected: ' + longJob.error);
+    console.log('[test] over-length clip rejected: ' + longJob.error);
+
     // 5. Real upload + separation
     const audioBytes = await fsp.readFile(fixture.path);
     const uploadRes = await fetch(baseUrl + '/api/jobs', {
