@@ -194,7 +194,7 @@ async function main() {
     cwd: ROOT,
     env: Object.assign({}, process.env, {
       PORT: String(port),
-      HOST: '127.0.0.1',
+      HOST: '0.0.0.0',
       STRYX_MODEL_PATH: modelPath,
       STRYX_DATA_DIR: dataDir,
     }),
