@@ -103,7 +103,7 @@ static Eigen::Tensor3dXf conv2d_chunked_impl(const Eigen::Tensor3dXf &x,
     Eigen::Tensor3dXf y_out(out_channels, out_height, out_width);
     y_out.setZero();
 
-    const size_t budget = 24ull * 1024 * 1024;
+    const size_t budget = 8ull * 1024 * 1024;
     const size_t row_bytes = (size_t)K * sizeof(float);
     int chunk_h = (int)(budget / (row_bytes * (size_t)(out_width > 0 ? out_width : 1)));
     if (chunk_h < 1)
@@ -332,7 +332,7 @@ static Eigen::Tensor3dXf conv2d_tr_chunked_impl(const Eigen::Tensor3dXf &x,
     Eigen::Tensor3dXf y_out(out_channels, out_height, out_width);
     y_out.setZero();
 
-    const size_t budget = 24ull * 1024 * 1024;
+    const size_t budget = 8ull * 1024 * 1024;
     const size_t row_bytes = (size_t)K * sizeof(float);
     int chunk_h =
         (int)(budget / (row_bytes * (size_t)(expanded_width > 0 ? expanded_width : 1)));
