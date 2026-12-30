@@ -1,0 +1,5 @@
+node_modules/
+model/
+*.download
+*.log
+.DS_Store
