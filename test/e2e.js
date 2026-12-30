@@ -103,9 +103,10 @@ function parseWavPcm(buf) {
     const id = buf.toString('ascii', off, off + 4);
     const size = buf.readUInt32LE(off + 4);
     if (id === 'fmt ') {
-      channels = buf.readUInt16LE(off + 10);
-      sampleRate = buf.readUInt32LE(off + 12);
-      bits = buf.readUInt16LE(off + 22);
+      const fmt = off + 8;
+      channels = buf.readUInt16LE(fmt + 2);
+      sampleRate = buf.readUInt32LE(fmt + 4);
+      bits = buf.readUInt16LE(fmt + 14);
     } else if (id === 'data') {
       dataStart = off + 8;
       dataLen = Math.min(size, buf.length - dataStart);
