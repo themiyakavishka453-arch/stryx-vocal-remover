@@ -31,7 +31,7 @@ const JOBS_DIR = path.join(DATA_DIR, 'jobs');
 const FFMPEG = process.env.STRYX_FFMPEG || 'ffmpeg';
 
 const MAX_UPLOAD_BYTES = 80 * 1024 * 1024; // 80 MB
-const MAX_DURATION_SEC = 360; // 6 minutes
+const MAX_DURATION_SEC = parseInt(process.env.STRYX_MAX_DURATION_SEC || '60', 10); // 60 s default keeps CPU/RAM inside the 1 GB / 1 vCPU hosting limit
 const MIN_DURATION_SEC = 0.5;
 const MAX_QUEUE = 4; // waiting jobs allowed before returning 429
 const JOB_TTL_MS = 30 * 60 * 1000; // finished jobs are removed after 30 minutes
@@ -497,7 +497,7 @@ async function runJob(job) {
     throw new Error('The audio is too short to separate. Please upload at least 1 second of audio.');
   }
   if (job.durationSec > MAX_DURATION_SEC) {
-    throw new Error('This track is ' + fmtDuration(job.durationSec) + ' long. The maximum supported length on this server is ' + (MAX_DURATION_SEC / 60) + ' minutes (' + fmtDuration(MAX_DURATION_SEC) + ').');
+    throw new Error('This track is ' + fmtDuration(job.durationSec) + ' long. The maximum supported clip length on this server is ' + fmtDuration(MAX_DURATION_SEC) + '. Please cut the song down to a shorter clip and try again.');
   }
 
   // 2. Real Demucs v4 (htdemucs) inference.

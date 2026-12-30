@@ -10,7 +10,7 @@
 (function () {
   const ALLOWED_EXT = ['.mp3', '.wav', '.flac'];
   const MAX_UPLOAD_BYTES = 80 * 1024 * 1024;
-  const MAX_DURATION_SEC = 360;
+  const MAX_DURATION_SEC = 60;
 
   const $ = (id) => document.getElementById(id);
 
@@ -401,7 +401,7 @@
     } else if (job.status === 'processing') {
       setSteps('process');
       els.processState.textContent = 'Demucs AI working';
-      if (detail) detail = detail + ' — this runs on CPU, full songs can take several minutes.';
+      if (detail) detail = detail + ' — CPU-only neural separation: roughly 12x the clip length on this server.';
     } else if (job.status === 'encoding') {
       setSteps('encode');
       els.processState.textContent = 'Encoding tracks';

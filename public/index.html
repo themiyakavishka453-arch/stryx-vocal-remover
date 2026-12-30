@@ -110,7 +110,7 @@
               <span class="chip">WAV</span>
               <span class="chip">FLAC</span>
             </div>
-            <p class="dz-note">Up to 80 MB · max 6 minutes · 44.1 kHz stereo output</p>
+            <p class="dz-note">Up to 80 MB · max 60 seconds · 44.1 kHz stereo output</p>
           </div>
 
           <div id="filePick" class="file-pick hidden">
@@ -138,7 +138,7 @@
               </span>
               Remove vocals
             </button>
-            <p class="fine-print">Separation runs on the server's CPU using the Demucs v4 neural network. Full songs can take several minutes. Files are deleted automatically after 30 minutes.</p>
+            <p class="fine-print">Separation is real Demucs v4 neural inference running on this server's CPU (1 vCPU), so it takes roughly 12x the clip length — a 10-second clip about 2 minutes, a 60-second clip about 12 minutes. Clips are limited to 60 seconds so the model fits this server's 1 GB RAM. Files are deleted automatically after 30 minutes.</p>
           </div>
         </div>
 
