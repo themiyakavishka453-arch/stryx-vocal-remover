@@ -190,6 +190,56 @@ Eigen::Tensor3dXf conv2d_fused_gelu(const Eigen::Tensor3dXf &x,
                                dilation_width, true>(x, w, b);
 }
 
+template <int in_channels, int out_channels, int kernel_size, int stride,
+          int pad, int dilation>
+Eigen::Tensor3dXf conv1d(const Eigen::Tensor3dXf &x, const Eigen::Tensor3dXf &w,
+                         const Eigen::Tensor1dXf &b)
+{
+    // copy w into a 4d tensor with trailing (,1) dimension
+    Eigen::Tensor4dXf w_4d = w.reshape(Eigen::array<int, 4>{
+        {(int)w.dimension(0), (int)w.dimension(1), (int)w.dimension(2), 1}});
+
+    // move 0 axis to the end
+    Eigen::Tensor3dXf x_shuff = x.shuffle(Eigen::array<int, 3>({1, 2, 0}));
+
+    // do 2d convolution inference here
+    // treating the in_freq dimension as a width dimension with a no-op kernel
+    Eigen::Tensor3dXf y_out =
+        demucscpp::conv2d<in_channels, out_channels, kernel_size, 1, stride, 1,
+                          pad, 0, dilation, 1>(x_shuff, w_4d, b);
+
+    // move end axis to the front
+    Eigen::Tensor3dXf y_out_shuf =
+        y_out.shuffle(Eigen::array<int, 3>({2, 0, 1}));
+    return y_out_shuf;
+}
+
+template <int in_channels, int out_channels, int kernel_size, int stride,
+          int pad, int dilation>
+Eigen::Tensor3dXf conv1d_fused_gelu(const Eigen::Tensor3dXf &x,
+                                    const Eigen::Tensor3dXf &w,
+                                    const Eigen::Tensor1dXf &b)
+{
+    // copy w into a 4d tensor with trailing (,1) dimension
+    Eigen::Tensor4dXf w_4d = w.reshape(Eigen::array<int, 4>{
+        {(int)w.dimension(0), (int)w.dimension(1), (int)w.dimension(2), 1}});
+
+    // move 0 axis to the end
+    Eigen::Tensor3dXf x_shuff = x.shuffle(Eigen::array<int, 3>({1, 2, 0}));
+
+    // do 2d convolution inference here
+    // treating the in_freq dimension as a width dimension with a no-op kernel
+    Eigen::Tensor3dXf y_out =
+        demucscpp::conv2d_fused_gelu<in_channels, out_channels, kernel_size, 1,
+                                     stride, 1, pad, 0, dilation, 1>(x_shuff,
+                                                                     w_4d, b);
+
+    // move end axis to the front
+    Eigen::Tensor3dXf y_out_shuf =
+        y_out.shuffle(Eigen::array<int, 3>({2, 0, 1}));
+    return y_out_shuf;
+}
+
 template <int kernel_height, int kernel_width, int stride_height,
           int stride_width, int pad_height, int pad_width, int dilation_height,
           int dilation_width>
