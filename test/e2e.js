@@ -248,8 +248,9 @@ async function main() {
       headers: { 'X-File-Name': encodeURIComponent(fixture.name), 'Content-Type': 'application/octet-stream' },
       body: audioBytes,
     });
-    assert.strictEqual(uploadRes.status, 202, 'upload should be accepted: ' + (await uploadRes.text().catch(() => '')));
-    const { jobId } = await uploadRes.json();
+    const uploadText = await uploadRes.text();
+    assert.strictEqual(uploadRes.status, 202, 'upload should be accepted: ' + uploadText.slice(0, 400));
+    const { jobId } = JSON.parse(uploadText);
     assert.ok(jobId, 'jobId expected');
     console.log('[test] job ' + jobId + ' accepted (' + FORMAT + ')');
 
