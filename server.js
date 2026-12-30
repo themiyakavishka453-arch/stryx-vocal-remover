@@ -439,7 +439,7 @@ async function checkMagic(filePath, ext) {
       return head4 === 'fLaC';
     }
     if (ext === '.mp3') {
-      if (head4 === 'ID3') return true;
+      if (buf.toString('ascii', 0, 3) === 'ID3') return true;
       if (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0) {
         // Frame sync: version bits must not be reserved (01) and layer bits not 00
         const version = (buf[1] >> 3) & 0x03;
